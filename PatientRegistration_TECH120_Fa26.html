@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PatientRegistration | VitaCore IS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">PatientRegistration_TECH120_Fa26</span>
+        <h1>Patient Registration &amp; Triage</h1>
+        <p>
+          Registers incoming patients, assigns a unique Patient ID, evaluates triage urgency, and routes records
+          directly to Appointment Scheduling and Electronic Health Records.
+        </p>
+      </div>
+      <a href="AppointmentScheduling_TECH120_Fa26.html" class="btn btn-primary btn-sm">Next: Appointment Scheduling →</a>
+    </section>
+
+    <div class="grid-2">
+      <!-- Registration Form -->
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Register New Patient</h2>
+        <div id="reg-alert" class="alert alert-success" role="status"></div>
+        <form id="patient-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="p-name">Full Name</label>
+              <input type="text" id="p-name" placeholder="e.g., Salem Al-Mutairi" required />
+            </div>
+            <div class="form-group">
+              <label for="p-age">Age</label>
+              <input type="number" id="p-age" min="0" max="120" placeholder="32" required />
+            </div>
+            <div class="form-group">
+              <label for="p-phone">Phone Number</label>
+              <input type="tel" id="p-phone" placeholder="+965 5500 1234" required />
+            </div>
+            <div class="form-group">
+              <label for="p-triage">Triage Priority</label>
+              <select id="p-triage">
+                <option value="Routine">Routine</option>
+                <option value="Standard">Standard</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="p-dept">Target Department</label>
+              <select id="p-dept">
+                <option value="General Medicine">General Medicine</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Register Patient &amp; Generate ID
+          </button>
+        </form>
+      </section>
+
+      <!-- System Integration Info -->
+      <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Module Data Flow &amp; Operations</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            Every registered patient receives an immutable ID (e.g., <code>PT-1004</code>) stored in the shared
+            system state. Downstream modules immediately consume this ID:
+          </p>
+          <ul style="padding-left: 1.2rem; color: var(--text-muted); font-size: 0.88rem; display: grid; gap: 0.45rem;">
+            <li><strong>To AppointmentScheduling:</strong> Populates patient dropdown for booking.</li>
+            <li><strong>To ElectronicHealthRecords:</strong> Initializes clinical chart &amp; lab history.</li>
+            <li><strong>To BillingInsurance:</strong> Links patient identity to generated invoices.</li>
+          </ul>
+        </div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Total Registered: <strong id="total-patients">0</strong></span>
+          <a href="index.html" class="btn btn-outline btn-sm">System Dashboard</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Patient Directory -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Registered Patient Directory</h2>
+          <p>Search by name, ID, or department.</p>
+        </div>
+        <input type="search" id="p-search" placeholder="Search patients..." style="min-width: 240px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Phone</th>
+              <th>Triage</th>
+              <th>Department</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="patients-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('PatientRegistration_TECH120_Fa26.html');
+    renderFooter();
+
+    function triageBadge(level) {
+      if (level === 'Urgent') return '<span class="badge badge-danger">Urgent</span>';
+      if (level === 'Standard') return '<span class="badge badge-warning">Standard</span>';
+      return '<span class="badge badge-success">Routine</span>';
+    }
+
+    function renderPatients() {
+      const store = getStore();
+      const query = document.getElementById('p-search').value.toLowerCase();
+      const filtered = store.patients.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.id.toLowerCase().includes(query) ||
+        p.department.toLowerCase().includes(query)
+      );
+
+      document.getElementById('total-patients').textContent = store.patients.length;
+      const tbody = document.getElementById('patients-tbody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-light);">No matching patients found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td><code>${p.id}</code></td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.age}</td>
+          <td>${p.phone}</td>
+          <td>${triageBadge(p.triage)}</td>
+          <td>${p.department}</td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Remove</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deletePatient(id) {
+      const store = getStore();
+      store.patients = store.patients.filter(p => p.id !== id);
+      saveStore(store);
+      renderPatients();
+    }
+
+    document.getElementById('patient-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const store = getStore();
+      const newPatient = {
+        id: nextId(store.patients, 'id', 'PT-', 1001),
+        name: document.getElementById('p-name').value.trim(),
+        age: Number(document.getElementById('p-age').value),
+        phone: document.getElementById('p-phone').value.trim(),
+        triage: document.getElementById('p-triage').value,
+        department: document.getElementById('p-dept').value,
+        registeredAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+      store.patients.unshift(newPatient);
+      saveStore(store);
+      renderPatients();
+      showAlert('reg-alert', `Patient ${newPatient.name} registered with ID ${newPatient.id}.`);
+      this.reset();
+    });
+
+    document.getElementById('p-search').addEventListener('input', renderPatients);
+    renderPatients();
+  </script>
+</body>
+</html>

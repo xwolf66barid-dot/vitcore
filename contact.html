@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us | VitaCore IS (TECH 120)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">TECH 120 • Fall 2026 • Section M1 • Group Project</span>
+        <h1>Contact Us &amp; Project Team</h1>
+        <p>
+          Reach out to the VitaCore IS development team for technical questions, prototype feedback, or
+          documentation inquiries.
+        </p>
+        <p class="course-meta">
+          <strong>Course:</strong> TECH 120 – Technology and the Individual &nbsp;•&nbsp;
+          <strong>Semester:</strong> Fall 2026 &nbsp;•&nbsp;
+          <strong>Section:</strong> M1 &nbsp;•&nbsp;
+          <strong>Instructor:</strong> Dr. Ahmed Shdefat
+        </p>
+      </div>
+      <a href="index.html" class="btn btn-outline btn-sm">← Back to Main Page</a>
+    </section>
+
+    <div class="contact-layout">
+      <!-- Contact Form -->
+      <section class="card contact-card">
+        <h2>Send Us a Message</h2>
+        <p class="contact-intro">
+          This prototype form does not send or store messages. Use it to preview the contact flow.
+        </p>
+
+        <div id="contact-alert" class="alert alert-info" role="status"></div>
+
+        <form id="contact-form">
+          <div class="form-grid contact-form-grid">
+            <div class="form-group">
+              <label for="c-name">Full Name</label>
+              <input type="text" id="c-name" placeholder="e.g., Dr. Ahmet Topcu" required />
+            </div>
+            <div class="form-group">
+              <label for="c-email">Email Address</label>
+              <input type="email" id="c-email" placeholder="name@aum.edu.kw" required />
+            </div>
+            <div class="form-group full">
+              <label for="c-topic">Related Functional Area</label>
+              <select id="c-topic">
+                <option value="General Inquiry">General System Inquiry</option>
+                <option value="PatientRegistration_TECH120_Fa26">PatientRegistration_TECH120_Fa26</option>
+                <option value="AppointmentScheduling_TECH120_Fa26">AppointmentScheduling_TECH120_Fa26</option>
+                <option value="ElectronicHealthRecords_TECH120_Fa26">ElectronicHealthRecords_TECH120_Fa26</option>
+                <option value="PharmacyInventory_TECH120_Fa26">PharmacyInventory_TECH120_Fa26</option>
+                <option value="BillingInsurance_TECH120_Fa26">BillingInsurance_TECH120_Fa26</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="c-message">Message</label>
+              <textarea id="c-message" rows="4" placeholder="Write your feedback or question..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary contact-submit">Submit Message</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Project Team Details -->
+      <section class="card contact-card team-card" aria-labelledby="team-heading">
+        <h2 id="team-heading">Meet the Project Team</h2>
+        <p class="contact-intro">The people behind VitaCore IS and its functional modules.</p>
+        <div class="team-list">
+          <article class="team-member">
+            <h3>Ahmad Alshalahi</h3>
+            <span class="team-id">Student ID <code>10099838</code></span>
+            <p>Project Lead, Main Page, PatientRegistration_TECH120_Fa26</p>
+          </article>
+          <article class="team-member">
+            <h3>Hassan Maarafi</h3>
+            <span class="team-id">Student ID <code>10094364</code></span>
+            <p>AppointmentScheduling_TECH120_Fa26, ElectronicHealthRecords_TECH120_Fa26</p>
+          </article>
+          <article class="team-member">
+            <h3>Hussain Alqallaf</h3>
+            <span class="team-id">Student ID <code>10089829</code></span>
+            <p>PharmacyInventory_TECH120_Fa26, BillingInsurance_TECH120_Fa26, Contact Us</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('contact.html');
+    renderFooter();
+
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const topic = document.getElementById('c-topic').value;
+      showAlert('contact-alert', `Demo only: ${name}, your message about "${topic}" was not sent or saved.`);
+    });
+  </script>
+</body>
+</html>

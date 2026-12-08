@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmacyInventory | VitaCore IS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">PharmacyInventory_TECH120_Fa26</span>
+        <h1>Pharmacy &amp; Medical Inventory</h1>
+        <p>
+          Monitors real-time medication stock, flags low-inventory thresholds automatically, and supports
+          one-click prescription dispensing and restocking.
+        </p>
+      </div>
+      <a href="BillingInsurance_TECH120_Fa26.html" class="btn btn-primary btn-sm">Next: Billing &amp; Insurance →</a>
+    </section>
+
+    <div class="grid-2">
+      <!-- Add Medication Form -->
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Add New Medication SKU</h2>
+        <div id="pharm-alert" class="alert alert-success" role="status"></div>
+        <form id="pharm-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="m-name">Medication Name</label>
+              <input type="text" id="m-name" placeholder="e.g., Amoxicillin 250mg" required />
+            </div>
+            <div class="form-group">
+              <label for="m-cat">Category</label>
+              <select id="m-cat">
+                <option value="Antibiotic">Antibiotic</option>
+                <option value="Cardiovascular">Cardiovascular</option>
+                <option value="Analgesic">Analgesic</option>
+                <option value="Endocrine">Endocrine</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="m-stock">Initial Stock (Units)</label>
+              <input type="number" id="m-stock" min="1" value="50" required />
+            </div>
+            <div class="form-group">
+              <label for="m-price">Unit Price (KWD)</label>
+              <input type="number" id="m-price" min="0.1" step="0.05" value="5.00" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Add Medication to Inventory
+          </button>
+        </form>
+      </section>
+
+      <!-- Stock Health Summary -->
+      <section class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+        <div>
+          <img src="assets/module-pharmacy.svg" alt="Automated Pharmacy Telemetry" style="width:100%; height:140px; object-fit:cover; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:1rem;" />
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Automated Stock Monitoring</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            When stock falls at or below the minimum safety threshold, the system raises a <strong>Low Stock</strong>
+            alert on both this page and the Main Dashboard. Dispensing reduces stock and feeds unit pricing to
+            <code>BillingInsurance</code>.
+          </p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div class="card" style="flex:1; background: var(--bg-subtle); padding: 0.85rem;">
+              <span class="stat-label">Total SKUs</span>
+              <div class="stat-value" style="font-size: 1.4rem;" id="sku-count">0</div>
+            </div>
+            <div class="card" style="flex:1; background: var(--danger-bg); padding: 0.85rem;">
+              <span class="stat-label" style="color: var(--danger);">Low-Stock Alerts</span>
+              <div class="stat-value" style="font-size: 1.4rem; color: var(--danger);" id="low-count">0</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Synced with EHR &amp; Billing</span>
+          <a href="ElectronicHealthRecords_TECH120_Fa26.html" class="btn btn-outline btn-sm">← Back to EHR</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Inventory Table -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Live Pharmacy Stock</h2>
+          <p>Dispense 1 unit per prescription or restock +20 units.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Medication</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Unit Price (KWD)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pharm-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('PharmacyInventory_TECH120_Fa26.html');
+    renderFooter();
+
+    function renderInventory() {
+      const store = getStore();
+      const lowCount = store.inventory.filter(m => m.stock <= m.minLevel).length;
+      document.getElementById('sku-count').textContent = store.inventory.length;
+      document.getElementById('low-count').textContent = lowCount;
+
+      const tbody = document.getElementById('pharm-tbody');
+      tbody.innerHTML = store.inventory.map(m => {
+        const isLow = m.stock <= m.minLevel;
+        const badge = isLow
+          ? '<span class="badge badge-danger">Low Stock</span>'
+          : '<span class="badge badge-success">Optimal</span>';
+        return `
+          <tr>
+            <td><code>${m.sku}</code></td>
+            <td><strong>${m.name}</strong></td>
+            <td>${m.category}</td>
+            <td><strong>${m.stock}</strong> <small style="color:var(--text-light);">(min ${m.minLevel})</small></td>
+            <td>${Number(m.unitPrice).toFixed(2)}</td>
+            <td>${badge}</td>
+            <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${m.sku}', -1)">Dispense (-1)</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="adjustStock('${m.sku}', 20)">Restock (+20)</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustStock(sku, delta) {
+      const store = getStore();
+      const item = store.inventory.find(m => m.sku === sku);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock + delta);
+      saveStore(store);
+      renderInventory();
+    }
+
+    document.getElementById('pharm-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const store = getStore();
+      const newMed = {
+        sku: nextId(store.inventory, 'sku', 'MED-', 1, 2),
+        name: document.getElementById('m-name').value.trim(),
+        category: document.getElementById('m-cat').value,
+        stock: Number(document.getElementById('m-stock').value),
+        minLevel: 20,
+        unitPrice: Number(document.getElementById('m-price').value)
+      };
+      store.inventory.push(newMed);
+      saveStore(store);
+      renderInventory();
+      showAlert('pharm-alert', `${newMed.name} (${newMed.sku}) added to pharmacy inventory.`);
+      this.reset();
+    });
+
+    renderInventory();
+  </script>
+</body>
+</html>

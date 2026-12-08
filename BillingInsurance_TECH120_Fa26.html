@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillingInsurance | VitaCore IS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">BillingInsurance_TECH120_Fa26</span>
+        <h1>Billing, Claims &amp; Insurance</h1>
+        <p>
+          Generates itemized patient invoices, automatically calculates insurance coverage splits, and tracks
+          claim settlement status.
+        </p>
+      </div>
+      <a href="contact.html" class="btn btn-primary btn-sm">Team &amp; Contact Us →</a>
+    </section>
+
+    <div class="grid-2">
+      <!-- Invoice Generator -->
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Generate Patient Invoice</h2>
+        <div id="bill-alert" class="alert alert-success" role="status"></div>
+        <form id="bill-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="b-patient">Select Patient</label>
+              <select id="b-patient" required></select>
+            </div>
+            <div class="form-group full">
+              <label for="b-service">Medical Service / Prescription Summary</label>
+              <input type="text" id="b-service" placeholder="e.g., Consultation + Lab Panel + Medication" required />
+            </div>
+            <div class="form-group">
+              <label for="b-total">Total Amount (KWD)</label>
+              <input type="number" id="b-total" min="1" step="0.5" value="100" required />
+            </div>
+            <div class="form-group">
+              <label for="b-cov">Insurance Coverage (%)</label>
+              <select id="b-cov">
+                <option value="0">0% (Self-Pay)</option>
+                <option value="50">50% Standard Plan</option>
+                <option value="70">70% Silver Plan</option>
+                <option value="80" selected>80% Gold Plan</option>
+                <option value="90">90% Corporate Plan</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin: 0.75rem 0; display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>Estimated Patient Co-Pay:</span>
+            <strong id="copay-preview" style="color: var(--primary-dark);">20.00 KWD</strong>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Issue Invoice
+          </button>
+        </form>
+      </section>
+
+      <!-- Financial Summary -->
+      <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Revenue &amp; Claims Summary</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            Consolidates consultation fees, lab diagnostics, and pharmacy charges into transparent patient co-pays
+            and insurer claims.
+          </p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div class="card" style="flex:1; background: var(--bg-subtle); padding: 0.85rem;">
+              <span class="stat-label">Total Billed</span>
+              <div class="stat-value" style="font-size: 1.4rem;" id="sum-total">0.00</div>
+            </div>
+            <div class="card" style="flex:1; background: var(--success-bg); padding: 0.85rem;">
+              <span class="stat-label" style="color: var(--success);">Paid Invoices</span>
+              <div class="stat-value" style="font-size: 1.4rem; color: var(--success);" id="sum-paid">0</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Final Stage of VitaCore IS Flow</span>
+          <a href="PharmacyInventory_TECH120_Fa26.html" class="btn btn-outline btn-sm">← Back to Pharmacy</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Invoices Table -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Issued Invoices &amp; Claims</h2>
+          <p>Toggle payment status between Pending and Paid.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice ID</th>
+              <th>Patient</th>
+              <th>Service Description</th>
+              <th>Total (KWD)</th>
+              <th>Coverage</th>
+              <th>Patient Due (KWD)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bill-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('BillingInsurance_TECH120_Fa26.html');
+    renderFooter();
+
+    function populatePatients() {
+      const store = getStore();
+      document.getElementById('b-patient').innerHTML = store.patients.map(p =>
+        `<option value="${p.id}">${p.name} (${p.id})</option>`
+      ).join('');
+    }
+
+    function updatePreview() {
+      const total = Number(document.getElementById('b-total').value) || 0;
+      const cov = Number(document.getElementById('b-cov').value) || 0;
+      const due = total * (1 - cov / 100);
+      document.getElementById('copay-preview').textContent = due.toFixed(2) + ' KWD';
+    }
+
+    function renderInvoices() {
+      const store = getStore();
+      const totalSum = store.invoices.reduce((s, inv) => s + Number(inv.total), 0);
+      const paidCount = store.invoices.filter(inv => inv.status === 'Paid').length;
+
+      document.getElementById('sum-total').textContent = totalSum.toFixed(2) + ' KWD';
+      document.getElementById('sum-paid').textContent = paidCount + ' / ' + store.invoices.length;
+
+      const tbody = document.getElementById('bill-tbody');
+      tbody.innerHTML = store.invoices.map(inv => {
+        const badge = inv.status === 'Paid'
+          ? '<span class="badge badge-success">Paid</span>'
+          : '<span class="badge badge-warning">Pending</span>';
+        return `
+          <tr>
+            <td><code>${inv.id}</code></td>
+            <td><strong>${inv.patientName}</strong><br><small style="color:var(--text-light);">${inv.patientId}</small></td>
+            <td>${inv.service}</td>
+            <td>${Number(inv.total).toFixed(2)}</td>
+            <td>${inv.coveragePct}%</td>
+            <td><strong>${Number(inv.patientDue).toFixed(2)}</strong></td>
+            <td>${badge}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePaid('${inv.id}')">
+                ${inv.status === 'Paid' ? 'Mark Pending' : 'Mark Paid'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function togglePaid(id) {
+      const store = getStore();
+      const inv = store.invoices.find(i => i.id === id);
+      if (!inv) return;
+      inv.status = inv.status === 'Paid' ? 'Pending' : 'Paid';
+      saveStore(store);
+      renderInvoices();
+    }
+
+    document.getElementById('b-total').addEventListener('input', updatePreview);
+    document.getElementById('b-cov').addEventListener('change', updatePreview);
+
+    document.getElementById('bill-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const store = getStore();
+      const patientId = document.getElementById('b-patient').value;
+      const patient = store.patients.find(p => p.id === patientId);
+      const total = Number(document.getElementById('b-total').value);
+      const coveragePct = Number(document.getElementById('b-cov').value);
+      const patientDue = total * (1 - coveragePct / 100);
+
+      const newInv = {
+        id: nextId(store.invoices, 'id', 'INV-', 501),
+        patientId,
+        patientName: patient ? patient.name : 'Unknown Patient',
+        service: document.getElementById('b-service').value.trim(),
+        total,
+        coveragePct,
+        patientDue,
+        status: 'Pending'
+      };
+      store.invoices.unshift(newInv);
+      saveStore(store);
+      renderInvoices();
+      showAlert('bill-alert', `Invoice ${newInv.id} issued for ${newInv.patientName} (Due: ${patientDue.toFixed(2)} KWD).`);
+      this.reset();
+      updatePreview();
+    });
+
+    populatePatients();
+    updatePreview();
+    renderInvoices();
+  </script>
+</body>
+</html>

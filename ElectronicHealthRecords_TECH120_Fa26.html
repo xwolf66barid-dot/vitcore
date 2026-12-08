@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectronicHealthRecords | VitaCore IS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">ElectronicHealthRecords_TECH120_Fa26</span>
+        <h1>Electronic Health Records (EHR) &amp; Lab Results</h1>
+        <p>
+          Centralizes clinical diagnoses, laboratory test results, and prescribed medications for every registered
+          patient, feeding directly into Pharmacy dispensing.
+        </p>
+      </div>
+      <a href="PharmacyInventory_TECH120_Fa26.html" class="btn btn-primary btn-sm">Next: Pharmacy Inventory →</a>
+    </section>
+
+    <div class="grid-2">
+      <!-- Add Clinical Record Form -->
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Add Clinical Note / Lab Result</h2>
+        <div id="ehr-alert" class="alert alert-success" role="status"></div>
+        <form id="ehr-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="e-patient">Patient</label>
+              <select id="e-patient" required></select>
+            </div>
+            <div class="form-group full">
+              <label for="e-diagnosis">Primary Diagnosis</label>
+              <input type="text" id="e-diagnosis" placeholder="e.g., Seasonal Influenza" required />
+            </div>
+            <div class="form-group">
+              <label for="e-labtest">Lab / Diagnostic Test</label>
+              <input type="text" id="e-labtest" placeholder="e.g., Complete Blood Count" required />
+            </div>
+            <div class="form-group">
+              <label for="e-labresult">Lab Result</label>
+              <input type="text" id="e-labresult" placeholder="e.g., Within Normal Range" required />
+            </div>
+            <div class="form-group full">
+              <label for="e-med">Prescribed Medication</label>
+              <select id="e-med"></select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Save Clinical Record
+          </button>
+        </form>
+      </section>
+
+      <!-- Integration Box -->
+      <section class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+        <div>
+          <img src="assets/module-clinical.svg" alt="Clinical EHR Telemetry" style="width:100%; height:140px; object-fit:cover; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:1rem;" />
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">EHR Data Integration</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            Physicians select medications directly from live stock in <code>PharmacyInventory</code>
+            to prevent prescribing out-of-stock drugs.
+          </p>
+          <ul style="padding-left: 1.2rem; color: var(--text-muted); font-size: 0.88rem; display: grid; gap: 0.45rem;">
+            <li><strong>Upstream:</strong> Linked to <code>PatientRegistration</code> IDs.</li>
+            <li><strong>Downstream:</strong> Sends prescription orders to <code>PharmacyInventory</code>.</li>
+            <li><strong>Compliance:</strong> Tracks update dates for auditability.</li>
+          </ul>
+        </div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Total EHR Entries: <strong id="total-ehr">0</strong></span>
+          <a href="AppointmentScheduling_TECH120_Fa26.html" class="btn btn-outline btn-sm">← Back to Appointments</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- EHR Table -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Patient Clinical Records</h2>
+          <p>Filter records by patient name or diagnosis.</p>
+        </div>
+        <input type="search" id="e-search" placeholder="Search EHR records..." style="min-width: 240px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Patient</th>
+              <th>Diagnosis</th>
+              <th>Lab Test &amp; Result</th>
+              <th>Prescribed Medication</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="ehr-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('ElectronicHealthRecords_TECH120_Fa26.html');
+    renderFooter();
+
+    function populateDropdowns() {
+      const store = getStore();
+      document.getElementById('e-patient').innerHTML = store.patients.map(p =>
+        `<option value="${p.id}">${p.name} (${p.id})</option>`
+      ).join('');
+      document.getElementById('e-med').innerHTML = store.inventory.map(m =>
+        `<option value="${m.name}">${m.name} (Stock: ${m.stock})</option>`
+      ).join('');
+    }
+
+    function renderRecords() {
+      const store = getStore();
+      const q = document.getElementById('e-search').value.toLowerCase();
+      const filtered = store.records.filter(r =>
+        r.patientName.toLowerCase().includes(q) ||
+        r.diagnosis.toLowerCase().includes(q) ||
+        r.medication.toLowerCase().includes(q)
+      );
+
+      document.getElementById('total-ehr').textContent = store.records.length;
+      const tbody = document.getElementById('ehr-tbody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-light);">No records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><code>${r.id}</code></td>
+          <td><strong>${r.patientName}</strong><br><small style="color:var(--text-light);">${r.patientId}</small></td>
+          <td>${r.diagnosis}</td>
+          <td>${r.labTest}<br><span class="badge badge-teal">${r.labResult}</span></td>
+          <td>${r.medication}</td>
+          <td>${r.updatedAt}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('ehr-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const store = getStore();
+      const patientId = document.getElementById('e-patient').value;
+      const patient = store.patients.find(p => p.id === patientId);
+      const newRec = {
+        id: nextId(store.records, 'id', 'EHR-', 301),
+        patientId,
+        patientName: patient ? patient.name : 'Unknown Patient',
+        diagnosis: document.getElementById('e-diagnosis').value.trim(),
+        labTest: document.getElementById('e-labtest').value.trim(),
+        labResult: document.getElementById('e-labresult').value.trim(),
+        medication: document.getElementById('e-med').value,
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+      store.records.unshift(newRec);
+      saveStore(store);
+      renderRecords();
+      showAlert('ehr-alert', `Clinical record ${newRec.id} saved for ${newRec.patientName}.`);
+      this.reset();
+    });
+
+    document.getElementById('e-search').addEventListener('input', renderRecords);
+    populateDropdowns();
+    renderRecords();
+  </script>
+</body>
+</html>

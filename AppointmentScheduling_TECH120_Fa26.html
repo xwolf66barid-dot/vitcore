@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppointmentScheduling | VitaCore IS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <section class="page-banner">
+      <div>
+        <span class="module-code">AppointmentScheduling_TECH120_Fa26</span>
+        <h1>Appointment &amp; Doctor Scheduling</h1>
+        <p>
+          Links registered patients to specialist doctors, manages time slots, and tracks real-time consultation
+          status across hospital departments.
+        </p>
+      </div>
+      <a href="ElectronicHealthRecords_TECH120_Fa26.html" class="btn btn-primary btn-sm">Next: Health Records (EHR) →</a>
+    </section>
+
+    <div class="grid-2">
+      <!-- Booking Form -->
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Schedule Appointment</h2>
+        <div id="apt-alert" class="alert alert-success" role="status"></div>
+        <form id="apt-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="a-patient">Select Registered Patient</label>
+              <select id="a-patient" required></select>
+            </div>
+            <div class="form-group">
+              <label for="a-dept">Department</label>
+              <select id="a-dept">
+                <option value="Cardiology">Cardiology</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="a-doctor">Assigned Physician</label>
+              <select id="a-doctor">
+                <option value="Dr. Tariq Al-Rashid">Dr. Tariq Al-Rashid</option>
+                <option value="Dr. Sara Haddad">Dr. Sara Haddad</option>
+                <option value="Dr. Khaled Nassar">Dr. Khaled Nassar</option>
+                <option value="Dr. Maha Al-Salem">Dr. Maha Al-Salem</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="a-date">Date</label>
+              <input type="date" id="a-date" required />
+            </div>
+            <div class="form-group">
+              <label for="a-time">Time Slot</label>
+              <input type="time" id="a-time" value="10:00" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Confirm Appointment
+          </button>
+        </form>
+      </section>
+
+      <!-- Integration Summary -->
+      <section class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Scheduling Integration</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            Patient records from <code>PatientRegistration</code> automatically populate the booking
+            selector. Updating an appointment status notifies clinical staff in <code>ElectronicHealthRecords</code>.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <span class="badge badge-info">Scheduled</span>
+            <span class="badge badge-teal">Confirmed</span>
+            <span class="badge badge-warning">In Progress</span>
+            <span class="badge badge-success">Completed</span>
+          </div>
+        </div>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Total Bookings: <strong id="total-apts">0</strong></span>
+          <a href="PatientRegistration_TECH120_Fa26.html" class="btn btn-outline btn-sm">← Back to Registration</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Appointment Queue -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Appointment Queue</h2>
+          <p>Click "Advance Status" to move a patient through the clinic workflow.</p>
+        </div>
+        <select id="a-filter" style="min-width: 180px;">
+          <option value="ALL">All Statuses</option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Department</th>
+              <th>Date &amp; Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="apts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('AppointmentScheduling_TECH120_Fa26.html');
+    renderFooter();
+
+    const STATUS_FLOW = ['Scheduled', 'Confirmed', 'In Progress', 'Completed'];
+
+    function statusBadge(status) {
+      if (status === 'Completed') return '<span class="badge badge-success">Completed</span>';
+      if (status === 'In Progress') return '<span class="badge badge-warning">In Progress</span>';
+      if (status === 'Confirmed') return '<span class="badge badge-teal">Confirmed</span>';
+      return '<span class="badge badge-info">Scheduled</span>';
+    }
+
+    function populatePatients() {
+      const store = getStore();
+      const select = document.getElementById('a-patient');
+      select.innerHTML = store.patients.map(p =>
+        `<option value="${p.id}">${p.name} (${p.id})</option>`
+      ).join('');
+    }
+
+    function renderAppointments() {
+      const store = getStore();
+      const filter = document.getElementById('a-filter').value;
+      const list = filter === 'ALL'
+        ? store.appointments
+        : store.appointments.filter(a => a.status === filter);
+
+      document.getElementById('total-apts').textContent = store.appointments.length;
+      const tbody = document.getElementById('apts-tbody');
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-light);">No appointments match this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(a => `
+        <tr>
+          <td><code>${a.id}</code></td>
+          <td><strong>${a.patientName}</strong><br><small style="color:var(--text-light);">${a.patientId}</small></td>
+          <td>${a.doctor}</td>
+          <td>${a.department}</td>
+          <td>${a.date} • ${a.time}</td>
+          <td>${statusBadge(a.status)}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="advanceStatus('${a.id}')">Advance Status</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function advanceStatus(id) {
+      const store = getStore();
+      const apt = store.appointments.find(a => a.id === id);
+      if (!apt) return;
+      const idx = STATUS_FLOW.indexOf(apt.status);
+      apt.status = STATUS_FLOW[(idx + 1) % STATUS_FLOW.length];
+      saveStore(store);
+      renderAppointments();
+    }
+
+    document.getElementById('a-date').value = new Date().toISOString().slice(0, 10);
+
+    document.getElementById('apt-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const store = getStore();
+      const patientId = document.getElementById('a-patient').value;
+      const patient = store.patients.find(p => p.id === patientId);
+      const newApt = {
+        id: nextId(store.appointments, 'id', 'APT-', 201),
+        patientId,
+        patientName: patient ? patient.name : 'Unknown Patient',
+        doctor: document.getElementById('a-doctor').value,
+        department: document.getElementById('a-dept').value,
+        date: document.getElementById('a-date').value,
+        time: document.getElementById('a-time').value,
+        status: 'Scheduled'
+      };
+      store.appointments.unshift(newApt);
+      saveStore(store);
+      renderAppointments();
+      showAlert('apt-alert', `Appointment ${newApt.id} booked for ${newApt.patientName} with ${newApt.doctor}.`);
+    });
+
+    document.getElementById('a-filter').addEventListener('change', renderAppointments);
+    populatePatients();
+    renderAppointments();
+  </script>
+</body>
+</html>

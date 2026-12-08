@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060d1c"/>
+      <stop offset="100%" stop-color="#08282b"/>
+    </linearGradient>
+    <linearGradient id="pGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#pBg)"/>
+  <!-- Hexagonal Molecular Matrix -->
+  <g stroke="rgba(45, 212, 191, 0.25)" stroke-width="1.5" fill="rgba(15, 23, 42, 0.6)">
+    <polygon points="150,90 205,120 205,180 150,210 95,180 95,120"/>
+    <polygon points="270,90 325,120 325,180 270,210 215,180 215,120"/>
+    <polygon points="210,195 265,225 265,285 210,315 155,285 155,225"/>
+  </g>
+  <!-- Capsule Icon -->
+  <g transform="translate(210, 150) rotate(-35)">
+    <rect x="-42" y="-18" width="84" height="36" rx="18" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+    <path d="M0 -18 H24 A18 18 0 0 1 24 18 H0 Z" fill="url(#pGlow)" opacity="0.85"/>
+  </g>
+  <!-- Right Automated Inventory Panel -->
+  <rect x="380" y="65" width="340" height="270" rx="16" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(45, 212, 191, 0.4)" stroke-width="1.8"/>
+  <text x="410" y="108" fill="#2dd4bf" font-family="monospace" font-size="14" font-weight="bold">AUTOMATED PHARMACY &amp; BILLING</text>
+  <rect x="410" y="135" width="280" height="44" rx="8" fill="rgba(30, 41, 59, 0.7)" stroke="rgba(148,163,184,0.2)"/>
+  <circle cx="436" cy="157" r="7" fill="#34d399"/>
+  <text x="456" y="162" fill="#f1f5f9" font-family="sans-serif" font-size="13">SKU INVENTORY: OPTIMAL</text>
+  <rect x="410" y="195" width="280" height="44" rx="8" fill="rgba(30, 41, 59, 0.7)" stroke="rgba(148,163,184,0.2)"/>
+  <circle cx="436" cy="217" r="7" fill="#38bdf8"/>
+  <text x="456" y="222" fill="#f1f5f9" font-family="sans-serif" font-size="13">DISPENSE &amp; CO-PAY SYNCED</text>
+  <rect x="410" y="255" width="280" height="44" rx="8" fill="rgba(30, 41, 59, 0.7)" stroke="rgba(148,163,184,0.2)"/>
+  <circle cx="436" cy="277" r="7" fill="#2dd4bf"/>
+  <text x="456" y="282" fill="#f1f5f9" font-family="sans-serif" font-size="13">INSURANCE CLAIMS: READY</text>
+</svg>

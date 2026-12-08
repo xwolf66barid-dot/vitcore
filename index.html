@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitaCore IS | Intelligent Healthcare Information System (TECH 120)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="container">
+    <!-- Hero / Original Title Design -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          SYSTEM ONLINE • TECH 120 Fall 2026 • PD1
+        </div>
+        <h1><span class="gradient-text">VitaCore IS</span>: Next-Gen Healthcare Command</h1>
+        <p>
+          An integrated, futuristic Information System prototype uniting AI-assisted triage, smart scheduling,
+          electronic health records, automated pharmacy inventory, and real-time insurance billing.
+        </p>
+        <div class="hero-actions">
+          <a href="PatientRegistration_TECH120_Fa26.html" class="btn btn-primary">Launch Patient Intake</a>
+          <a href="#system-operations" class="btn btn-ghost">Explore System Workflow</a>
+          <a href="contact.html" class="btn btn-ghost">Team &amp; Contact Us</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/hero-medtech.svg" alt="VitaCore IS Futuristic Medical Command Center" />
+      </div>
+    </section>
+
+    <!-- Live System Overview Metrics (Synced via localStorage) -->
+    <section aria-label="Live System Metrics">
+      <div class="section-header">
+        <div>
+          <h2>Live System Snapshot</h2>
+          <p>Real-time metrics synced across all five functional modules.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetStore()">Reset Demo Data</button>
+      </div>
+      <div class="grid-4" id="kpi-grid">
+        <div class="card stat-card">
+          <span class="stat-label">Registered Patients</span>
+          <span class="stat-value" id="kpi-patients">0</span>
+          <span class="stat-note">PatientRegistration_TECH120_Fa26</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Active Appointments</span>
+          <span class="stat-value" id="kpi-appointments">0</span>
+          <span class="stat-note">AppointmentScheduling_TECH120_Fa26</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Low-Stock Alerts</span>
+          <span class="stat-value" id="kpi-lowstock">0</span>
+          <span class="stat-note">PharmacyInventory_TECH120_Fa26</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Total Billed (KWD)</span>
+          <span class="stat-value" id="kpi-revenue">0.00</span>
+          <span class="stat-note">BillingInsurance_TECH120_Fa26</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Operations & Data Flow -->
+    <section id="system-operations" style="margin-bottom: 2rem;">
+      <div class="section-header">
+        <div>
+          <h2>System Operations &amp; Data Flow Integration</h2>
+          <p>End-to-end operational pipeline connecting all five functional areas.</p>
+        </div>
+      </div>
+      <div class="card flow-card">
+        <ol class="flow-diagram" aria-label="Patient care and billing workflow">
+          <li class="flow-node">
+            <span class="flow-step-number" aria-hidden="true">01</span>
+            <h3>Intake &amp; Triage</h3>
+            <p class="flow-description">Register patients and assess care priority.</p>
+            <a class="flow-module" href="PatientRegistration_TECH120_Fa26.html">PatientRegistration_TECH120_Fa26 <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="flow-node">
+            <span class="flow-step-number" aria-hidden="true">02</span>
+            <h3>Scheduling</h3>
+            <p class="flow-description">Connect patients with the right department and doctor.</p>
+            <a class="flow-module" href="AppointmentScheduling_TECH120_Fa26.html">AppointmentScheduling_TECH120_Fa26 <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="flow-node">
+            <span class="flow-step-number" aria-hidden="true">03</span>
+            <h3>Clinical Records</h3>
+            <p class="flow-description">Coordinate diagnoses, care notes, and lab results.</p>
+            <a class="flow-module" href="ElectronicHealthRecords_TECH120_Fa26.html">ElectronicHealthRecords_TECH120_Fa26 <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="flow-node">
+            <span class="flow-step-number" aria-hidden="true">04</span>
+            <h3>Pharmacy</h3>
+            <p class="flow-description">Track medication inventory and prescriptions.</p>
+            <a class="flow-module" href="PharmacyInventory_TECH120_Fa26.html">PharmacyInventory_TECH120_Fa26 <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="flow-node">
+            <span class="flow-step-number" aria-hidden="true">05</span>
+            <h3>Billing &amp; Claims</h3>
+            <p class="flow-description">Calculate invoices, coverage, and patient balances.</p>
+            <a class="flow-module" href="BillingInsurance_TECH120_Fa26.html">BillingInsurance_TECH120_Fa26 <span aria-hidden="true">→</span></a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Visual Architecture Showcase -->
+    <section class="grid-2">
+      <div class="visual-card card-hover">
+        <img src="assets/module-clinical.svg" alt="Futuristic Electronic Health Records HUD" />
+        <div class="visual-card-caption">
+          <span class="module-code" style="margin-bottom:0.35rem;">Clinical Intelligence</span>
+          <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Real-Time Diagnostics &amp; EHR Sync</h3>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">
+            Connects Patient Registration, Appointment Scheduling, and Lab Results into one unified clinical view.
+          </p>
+        </div>
+      </div>
+      <div class="visual-card card-hover">
+        <img src="assets/module-pharmacy.svg" alt="Futuristic Automated Pharmacy & Billing Interface" />
+        <div class="visual-card-caption">
+          <span class="module-code" style="margin-bottom:0.35rem;">Smart Operations</span>
+          <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Automated Pharmacy &amp; Insurance Claims</h3>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">
+            Tracks live medication stock thresholds and computes instant insurance co-pay splits.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Justification & SDG Alignment -->
+    <section class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 0.6rem;">Problem Statement &amp; System Goals</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 0.75rem;">
+          Fragmented healthcare workflows lead to long patient wait times, duplicate medical records, medication
+          stockouts, and billing errors. VitaCore IS unifies all five operational pillars into a single,
+          browser-accessible platform.
+        </p>
+        <ul style="padding-left: 1.2rem; color: var(--text-muted); font-size: 0.9rem;">
+          <li>Reduce patient intake and triage bottlenecks with structured priority levels.</li>
+          <li>Eliminate scheduling conflicts by linking patient IDs to department availability.</li>
+          <li>Maintain accurate digital lab results, prescriptions, and automated insurance splits.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 0.6rem;">UN SDG Alignment (AUM TECH 120)</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div>
+            <span class="badge badge-info" style="margin-bottom: 0.35rem;">SDG 9: Industry, Innovation &amp; Infrastructure</span>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Modernizes clinical infrastructure through resilient, paperless digital workflows and real-time inventory tracking.
+            </p>
+          </div>
+          <div>
+            <span class="badge badge-teal" style="margin-bottom: 0.35rem;">SDG 11: Sustainable Cities &amp; Communities</span>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Improves equitable, timely access to urban healthcare services while reducing paper waste and administrative delays.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-cta card" aria-labelledby="contact-cta-heading">
+      <div>
+        <span class="badge badge-teal">Questions or feedback?</span>
+        <h2 id="contact-cta-heading">Connect with the VitaCore IS team</h2>
+        <p>Visit our Contact Us page to meet the project team and share feedback about the prototype.</p>
+      </div>
+      <a href="contact.html" class="btn btn-primary">Contact Us <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeader('index.html');
+    renderFooter();
+
+    function animateCount(element, target, decimals) {
+      const duration = 1000;
+      const start = performance.now();
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduceMotion || target === 0) {
+        element.textContent = target.toFixed(decimals);
+        return;
+      }
+
+      element.textContent = (0).toFixed(decimals);
+
+      function updateCount(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        element.textContent = (target * easedProgress).toFixed(decimals);
+
+        if (progress < 1) requestAnimationFrame(updateCount);
+      }
+
+      requestAnimationFrame(updateCount);
+    }
+
+    const store = getStore();
+    animateCount(document.getElementById('kpi-patients'), store.patients.length, 0);
+    animateCount(document.getElementById('kpi-appointments'), store.appointments.length, 0);
+    const lowStockCount = store.inventory.filter(item => item.stock <= item.minLevel).length;
+    animateCount(document.getElementById('kpi-lowstock'), lowStockCount, 0);
+    const totalBilled = store.invoices.reduce((sum, inv) => sum + Number(inv.total), 0);
+    animateCount(document.getElementById('kpi-revenue'), totalBilled, 2);
+
+  </script>
+</body>
+</html>
